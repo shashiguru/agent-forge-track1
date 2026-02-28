@@ -42,9 +42,9 @@ export const HistorySidebar = forwardRef<HistorySidebarRef, HistorySidebarProps>
   };
 
   return (
-    <div className="glass-card rounded-2xl h-full flex flex-col">
+    <div className="glass-card rounded-2xl h-full flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="p-4 border-b border-gray-100">
+      <div className="p-4 border-b border-gray-100 flex-shrink-0">
         <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center">
             <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +57,7 @@ export const HistorySidebar = forwardRef<HistorySidebarRef, HistorySidebarProps>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 min-h-0 overflow-y-auto p-3">
         {loading && (
           <div className="flex flex-col items-center justify-center py-8">
             <svg className="animate-spin h-6 w-6 text-[#0077b5]" viewBox="0 0 24 24">

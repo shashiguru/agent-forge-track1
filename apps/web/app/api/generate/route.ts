@@ -278,10 +278,10 @@ Focus on: technology animations, business motion graphics, professional transiti
         },
         body: JSON.stringify({
           prompt: videoPrompt,
-          duration: 8,  // Veo 3.1 supports 4, 6, or 8 seconds
-          resolution: '1080p',  // 720p, 1080p, or 4k
-          aspect_ratio: '16:9',  // 16:9 or 9:16
-          generate_audio: true,  // Native audio generation
+          duration: 8,
+          resolution: '720p',
+          aspect_ratio: '16:9',
+          generate_audio: true
         })
       });
 

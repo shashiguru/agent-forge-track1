@@ -160,7 +160,7 @@ export default function Home() {
           </div>
 
           {/* Right Column - History */}
-          <div className="h-full">
+          <div className="h-full overflow-hidden">
             <HistorySidebar 
               ref={historySidebarRef}
               onSelect={handleHistorySelect} 
