@@ -1,0 +1,161 @@
+// Insforge Edge Function: linkedin-generator
+// Deploy this in your Insforge dashboard under Functions
+
+import { createClient } from 'npm:@insforge/sdk';
+
+export default async function(req: Request): Promise<Response> {
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+  };
+
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  try {
+    // Parse input
+    const { topic, tone } = await req.json();
+    
+    if (!topic || !tone) {
+      return new Response(JSON.stringify({ error: 'topic and tone are required' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    // Create Insforge client with service key for AI access
+    const client = createClient({
+      baseUrl: Deno.env.get('INSFORGE_BASE_URL'),
+      anonKey: Deno.env.get('ANON_KEY')
+    });
+
+    // Step 1: Generate LinkedIn Post Text using Insforge AI
+    const postResponse = await client.ai.chat.completions.create({
+      model: 'openai/gpt-4o-mini',
+      messages: [
+        {
+          role: 'system',
+          content: `You are an expert LinkedIn content strategist. Write engaging professional posts.
+Guidelines:
+- Write 150-300 words
+- Use appropriate formatting (paragraphs, bullet points if relevant)
+- Include 3-5 relevant hashtags at the end
+- Match the requested tone perfectly
+- Start with a strong hook
+- End with a call-to-action or thought-provoking question
+- Only use emojis if tone is "Friendly"`
+        },
+        {
+          role: 'user',
+          content: `Topic: ${topic}\nTone: ${tone}\n\nWrite a compelling LinkedIn post about this topic in the specified tone.`
+        }
+      ]
+    });
+
+    const postText = postResponse.data?.response || '';
+
+    // Step 2: Generate Image Prompt
+    const imagePromptResponse = await client.ai.chat.completions.create({
+      model: 'openai/gpt-4o-mini',
+      messages: [
+        {
+          role: 'system',
+          content: `You are an expert prompt engineer for AI image generation. Create professional prompts.
+Guidelines:
+- Professional, modern, clean style
+- Square 1:1 aspect ratio for LinkedIn
+- Under 500 characters
+- Visual metaphors related to the topic`
+        },
+        {
+          role: 'user',
+          content: `LinkedIn Post: ${postText}\nTopic: ${topic}\n\nCreate a detailed image generation prompt.`
+        }
+      ]
+    });
+
+    const imagePrompt = imagePromptResponse.data?.response || '';
+
+    // Step 3: Generate Image via WaveSpeed
+    const wavespeedApiKey = Deno.env.get('WAVESPEED_API_KEY');
+    const wavespeedImageUrl = Deno.env.get('WAVESPEED_IMAGE_URL') || 'https://api.wavespeed.ai/v1/images/generations';
+
+    const imageResponse = await fetch(wavespeedImageUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${wavespeedApiKey}`
+      },
+      body: JSON.stringify({
+        prompt: imagePrompt,
+        size: '1024x1024',
+        n: 1
+      })
+    });
+
+    const imageData = await imageResponse.json();
+    const imageUrl = imageData?.data?.[0]?.url || imageData?.url || imageData?.image_url || '';
+
+    // Step 4: Generate Video Prompt
+    const videoPromptResponse = await client.ai.chat.completions.create({
+      model: 'openai/gpt-4o-mini',
+      messages: [
+        {
+          role: 'system',
+          content: `Create prompts for AI video generation. 5-8 second animated teasers.
+Guidelines:
+- Include motion descriptors (flowing, transitioning, revealing)
+- Under 300 characters
+- Professional motion suitable for LinkedIn`
+        },
+        {
+          role: 'user',
+          content: `Post: ${postText}\nImage Prompt: ${imagePrompt}\n\nCreate a short video prompt for a 5-8 second animated teaser.`
+        }
+      ]
+    });
+
+    const videoPrompt = videoPromptResponse.data?.response || '';
+
+    // Step 5: Generate Video via WaveSpeed
+    const wavespeedVideoUrl = Deno.env.get('WAVESPEED_VIDEO_URL') || 'https://api.wavespeed.ai/v1/videos/generations';
+
+    const videoResponse = await fetch(wavespeedVideoUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${wavespeedApiKey}`
+      },
+      body: JSON.stringify({
+        prompt: videoPrompt,
+        duration: 5,
+        resolution: '720p'
+      })
+    });
+
+    const videoData = await videoResponse.json();
+    const videoUrl = videoData?.data?.[0]?.url || videoData?.url || videoData?.video_url || '';
+
+    // Step 6: Return final result
+    return new Response(JSON.stringify({
+      text: postText,
+      image_url: imageUrl,
+      video_url: videoUrl
+    }), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+
+  } catch (error) {
+    console.error('Function error:', error);
+    return new Response(JSON.stringify({ 
+      error: 'Failed to generate content',
+      details: error instanceof Error ? error.message : 'Unknown error' 
+    }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+  }
+}

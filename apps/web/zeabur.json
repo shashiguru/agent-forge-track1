@@ -1,0 +1,35 @@
+{
+  "name": "ai-linkedin-launch-studio",
+  "description": "AI LinkedIn Launch Studio - Multimodal AI app for generating LinkedIn posts with images and videos",
+  "type": "nextjs",
+  "build": {
+    "command": "npm run build"
+  },
+  "start": {
+    "command": "npm start"
+  },
+  "env": {
+    "INSFORGE_API_KEY": {
+      "required": true,
+      "description": "Your Insforge API key"
+    },
+    "INSFORGE_WORKFLOW_URL": {
+      "required": true,
+      "description": "Insforge workflow execution URL"
+    },
+    "WAVESPEED_API_KEY": {
+      "required": true,
+      "description": "Your WaveSpeed AI API key"
+    },
+    "WAVESPEED_IMAGE_URL": {
+      "required": true,
+      "description": "WaveSpeed Image API endpoint",
+      "default": "https://api.wavespeed.ai/v1/images/generations"
+    },
+    "WAVESPEED_VIDEO_URL": {
+      "required": true,
+      "description": "WaveSpeed Video API endpoint",
+      "default": "https://api.wavespeed.ai/v1/videos/generations"
+    }
+  }
+}
